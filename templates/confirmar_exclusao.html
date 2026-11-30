@@ -1,11 +1,37 @@
+
+<!-- Herda a estrutura principal do base.html -->
 {% extends "base.html" %}
-{%  block content %}
+
+<!-- Inicia o bloco de conteúdo -->
+{% block content %}
+
+    <!-- Formulário responsável por confirmar a exclusão -->
+    <!-- O método POST envia a solicitação para a rota /excluir -->
     <form action="/excluir/{{ tarefa.idtarefa }}" method="post"
-        class="max-w-sm mx-auto mt-10 bg-white rounded-b-xl shadow p-6 spae-y-4">
-        <h2 class="text-xl font-bold">Excluir esta tarefa?</h2>
+          class="max-w-sm mx-auto mt-10 bg-white rounded-b-xl shadow p-6 spae-y-4">
+
+        <!-- Título da confirmação -->
+        <h2 class="text-xl font-bold">
+            Excluir esta tarefa?
+        </h2>
+
+        <!-- Mostra o nome da tarefa que será excluída -->
         <p>{{ tarefa.nome_tarefa }}</p>
+
+        <!-- Botão que confirma e envia a exclusão -->
         <button type="submit"
-            class="w-full bg-red-600 text-white rounded-lg p-3">Sim, excluir</button>
-        <a href="/" class="block text-center underline">Cancelar</a>
+                class="w-full bg-red-600 text-white rounded-lg p-3">
+
+            Sim, excluir
+
+        </button>
+
+        <!-- Link para cancelar a operação e voltar ao início -->
+        <a href="/" class="block text-center underline">
+            Cancelar
+        </a>
+
     </form>
+
+<!-- Finaliza o bloco de conteúdo -->
 {% endblock %}

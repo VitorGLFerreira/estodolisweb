@@ -1,185 +1,284 @@
+
+# Importa a biblioteca responsável pela conexão com o MySQL
 import mysql.connector
+
+# Importa a classe Error para tratar erros relacionados ao MySQL
 from mysql.connector import Error
 
-def conectar ():
-    try: # tente executar
+
+# FUNÇÃO DE CONEXÃO COM O BANCO DE DADOS
+def conectar():
+    try:
+        # Tenta estabelecer uma conexão com o banco de dados
         conexao = mysql.connector.connect(
-        host="localhost",       # Endereço
-        user="root",            # Usuário
-        password="senai",       # Senha
-        database="estodolist"   # Datbase criado
+            host="localhost",       # Endereço do servidor MySQL
+            user="root",            # Usuário do MySQL
+            password="senai",       # Senha do MySQL
+            database="estodolist"   # Nome do banco de dados
         )
 
-        cursor = conexao.cursor(dictionary=True) # Devolve no formato Dict
-        # retorna duas informações: Conexão e cursor
-        return conexao, cursor 
+        # Cria um cursor que retorna os resultados como dicionários
+        # Assim podemos acessar os dados pelo nome das colunas
+        cursor = conexao.cursor(dictionary=True)
 
-    except Error as erro: # ERRO!
+        # Retorna a conexão e o cursor para serem utilizados
+        return conexao, cursor
+
+    except Error as erro:
+        # Exibe uma mensagem caso aconteça algum erro na conexão
         print(f"ERRO! Falha ao se conectar com o banco de dados: {erro}")
+
+        # Retorna valores vazios caso a conexão falhe
         return None, None
 
 
-def inserir_tarefa(Nome_tarefa,Descricao,Categoria,Data_prazo,Prioridade):
-    conexao, cursor = conectar() # Se conectar com BD
+# FUNÇÃO PARA INSERIR UMA NOVA TAREFA
+def inserir_tarefa(Nome_tarefa, Descricao, Categoria, Data_prazo, Prioridade):
+
+    # Chama a função de conexão com o banco
+    conexao, cursor = conectar()
+
+    # Verifica se a conexão foi realizada corretamente
+    if conexao is None:
+        return False
+
+    try:
+        # Comando SQL para inserir uma nova tarefa na tabela
+        # Os %s são parâmetros que recebem os valores enviados pela função
+        sql = """
+        INSERT INTO tarefa
+        (nomeTarefa, descricao, categoria, dataPrazo, prioridade)
+        VALUES (%s, %s, %s, %s, %s)
+        """
+
+        # Executa o comando SQL passando os dados recebidos
+        cursor.execute(sql, (
+            Nome_tarefa,
+            Descricao,
+            Categoria,
+            Data_prazo,
+            Prioridade
+        ))
+
+        # Confirma a inserção no banco de dados
+        conexao.commit()
+
+        # Informa que a operação foi realizada com sucesso
+        return True
+
+    except Error as erro:
+        # Exibe o erro caso não consiga inserir a tarefa
+        print(f"ERRO! Falha ao inserir a tarefa: {erro}")
+        return False
+
+    finally:
+        # Fecha o cursor e a conexão, mesmo se ocorrer um erro
+        cursor.close()
+        conexao.close()
+
+
+# FUNÇÃO PARA CONSULTAR TODAS AS TAREFAS
+def consultar_tarefas():
+
+    # Estabelece conexão com o banco de dados
+    conexao, cursor = conectar()
+
+    # Se a conexão falhar, retorna uma lista vazia
+    if conexao is None:
+        return []
+
+    try:
+        # Comando SQL que seleciona todas as informações das tarefas
+        # AS cria apelidos para as colunas, facilitando o acesso no HTML
+        sql = """
+        SELECT
+            idTarefa AS Idtarefa,
+            dataPrazo AS Data_prazo,
+            status,
+            prioridade AS Prioridade,
+            categoria AS Categoria,
+            nomeTarefa AS Nome_tarefa,
+            descricao AS Descricao
+        FROM tarefa
+        """
+
+        # Executa a consulta SQL
+        cursor.execute(sql)
+
+        # Recupera todas as tarefas encontradas no banco
+        tarefas = cursor.fetchall()
+
+        # Retorna uma lista de dicionários com as tarefas
+        return tarefas
+
+    except Error as erro:
+        # Exibe uma mensagem caso aconteça algum erro na consulta
+        print(f"ERRO! Falha ao listar as tarefas: {erro}")
+        return []
+
+    finally:
+        # Encerra o cursor e a conexão com o banco
+        cursor.close()
+        conexao.close()
+
+
+# FUNÇÃO PARA CONCLUIR UMA TAREFA
+def concluir_tarefa(idtarefa):
+
+    # Conecta ao banco de dados
+    conexao, cursor = conectar()
 
     # Verifica se a conexão funcionou
     if conexao is None:
         return False
 
     try:
-        # %s SQL Parametrizado para evitar SQL Injection
-        sql = "INSERT INTO tarefa (nomeTarefa,descricao,categoria,dataPrazo,prioridade) VALUES (%s, %s ,%s ,%s , %s)"
-        # Executa o SQL Parametrizado e passa os parâmetro da função
-        cursor.execute(sql,(Nome_tarefa,Descricao,Categoria,Data_prazo,Prioridade))
-        # Confirma as alterações
-        conexao.commit()
-        # Retornar TRUE para função principal
-        return True
-    
-    except Error as erro:
-        print(f"ERRO! Falha ao inserir a terefa: {erro}")
-        return False
-    finally: # Encerra dando certo ou não. ERRO!
-        cursor.close() #fechou o cursor
-        conexao.close() #Fechou a conexao 
-
-# Retorna todas as tarefas cadastradas no Banco de Dados
-def consultar_tarefas():
-
-    # Chama a função Conectar
-    conexao, cursor = conectar()
-
-    #Verificar se a conexão falhou
-    if conexao is None:
-        return[] #Lista Vazia
-
-    try: # tente executar o comando SQL
-        # Selecione todas as colunas da(origem) tabela tarefa;
-        sql =   """
-                SELECT 
-                  idTarefa AS Idtarefa,
-                  dataPrazo AS Data_prazo,
-                  status,
-                  prioridade AS Prioridade,
-                  categoria AS Categoria,
-                  nomeTarefa AS Nome_tarefa,
-                  descricao AS Descricao
-
-                FROM tarefa
-                """
-        # Executa o comando da variável SQL
-        cursor.execute(sql)
-
-        # Buscar todas as linhas da consulta executada
-        tarefas = cursor.fetchall()
-
-        # Retorna para a programação principal as terefas
-        return tarefas # Lista de Dicionarios (DICT)
-
-    except Error as erro: #se der erro
-        print(f"ERRO! Falha ao listar as tarefas: {erro}")
-        return[] # Retorna lista vazia em caso de erro
-
-    finally: #Finalize sempre
-        cursor.close() # Encerra o cursor
-        conexao.close() # Encerra a conexao
-
-
-# Essa função marca como concluida a tarefa indicada
-def concluir_tarefa(idtarefa):
-
-    conexao, cursor = conectar()
-
-    if conexao is None:
-        return False
-
-    try:
-        sql = "UPDATE tarefa SET status = 'Concluída' WHERE idTarefa = %s"
-        cursor.execute(sql,(idtarefa,)) # , obrigatoria para informar q é tupla
-        conexao.commit() # Confirma a alterção nos dados
-
-        return True
-
-    except Error as erro:
-        print(f"ERRO! Falha ao listar as tarefas: {erro}")
-        return False # Retorna falso em caso de erro
-
-    finally:
-        cursor.close() # Encerra o cursor
-        conexao.close() # Encerra a conexao
-
-
-# Essa função editara as tarefas indicada
-def alterar_tarefa(idtarefa,Nome_tarefa,Descricao,Categoria,Data_prazo,Prioridade):
-
-    conexao, cursor = conectar()
-
-    if conexao is None:
-        return False
-
-    try: 
+        # Atualiza o status da tarefa para Concluída
+        # WHERE identifica qual tarefa será modificada pelo ID
         sql = """
         UPDATE tarefa
-        SET 
-        nomeTarefa = %s,
-        descricao = %s,
-        categoria = %s, 
-        dataPrazo = %s, 
-        prioridade = %s
-        WHERE idtarefa = %s
+        SET status = 'Concluída'
+        WHERE idTarefa = %s
         """
-        cursor.execute(sql,(Nome_tarefa, Descricao, Categoria, Data_prazo, Prioridade, idtarefa)) 
-        
-        conexao.commit() # Confirma a alterção nos dados
+
+        # Executa o comando utilizando o ID recebido
+        cursor.execute(sql, (idtarefa,))
+
+        # Salva a alteração no banco de dados
+        conexao.commit()
 
         return True
 
     except Error as erro:
-        print(f"ERRO! Falha ao editar as tarefas: {erro}")
-        return False # Retorna falso em caso de erro
+        # Exibe o erro caso não consiga concluir a tarefa
+        print(f"ERRO! Falha ao listar as tarefas: {erro}")
+        return False
 
     finally:
-        cursor.close() # Encerra o cursor
-        conexao.close() # Encerra a conexao
+        # Fecha o cursor e a conexão
+        cursor.close()
+        conexao.close()
 
-def apagar_tarefa(idtarefa):
 
+# FUNÇÃO PARA ALTERAR UMA TAREFA
+def alterar_tarefa(idtarefa, Nome_tarefa, Descricao, Categoria, Data_prazo, Prioridade):
+
+    # Conecta ao banco de dados
     conexao, cursor = conectar()
 
     if conexao is None:
         return False
 
-    try: 
-        sql = "DELETE FROM tarefa WHERE idtarefa = %s"
-        
-        cursor.execute(sql,(idtarefa,)) 
-        
-        conexao.commit() # Confirma a exclusão
+    try:
+        # Comando SQL para atualizar os dados de uma tarefa
+        sql = """
+        UPDATE tarefa
+        SET
+            nomeTarefa = %s,
+            descricao = %s,
+            categoria = %s,
+            dataPrazo = %s,
+            prioridade = %s
+        WHERE idtarefa = %s
+        """
 
-        return True    
+        # Envia os novos valores e identifica a tarefa pelo ID
+        cursor.execute(sql, (
+            Nome_tarefa,
+            Descricao,
+            Categoria,
+            Data_prazo,
+            Prioridade,
+            idtarefa
+        ))
+
+        # Confirma as alterações no banco
+        conexao.commit()
+
+        return True
 
     except Error as erro:
-        print(f"ERRO! Falha ao excluir a tarefa: {erro}")
-        return False # Retorna falso em caso de erro
+        # Exibe o erro caso a alteração não seja realizada
+        print(f"ERRO! Falha ao editar as tarefas: {erro}")
+        return False
 
     finally:
-        cursor.close() # Encerra o cursor
-        conexao.close() # Encerra a conexao
+        # Fecha o cursor e a conexão
+        cursor.close()
+        conexao.close()
 
-def buscar_tarefa(idtarefa):
+
+# FUNÇÃO PARA APAGAR UMA TAREFA
+def apagar_tarefa(idtarefa):
+
+    # Conecta ao banco de dados
     conexao, cursor = conectar()
+
     if conexao is None:
-         return None
+        return False
+
     try:
-        sql = """
-            SELECT idTarefa AS idtarefa, dataPrazo AS data_prazo, nomeTarefa AS nome_tarefa, status, descricao, categoria, prioridade
-            FROM tarefa WHERE idTarefa = %s
-            """
+        # Comando SQL para excluir uma tarefa pelo ID
+        sql = "DELETE FROM tarefa WHERE idtarefa = %s"
+
+        # Executa a exclusão utilizando o ID recebido
         cursor.execute(sql, (idtarefa,))
-        return cursor.fetchone() # Um dicionaio, ou None se não existir
+
+        # Confirma a exclusão no banco
+        conexao.commit()
+
+        return True
+
     except Error as erro:
+        # Exibe o erro caso não consiga excluir a tarefa
+        print(f"ERRO! Falha ao excluir a tarefa: {erro}")
+        return False
+
+    finally:
+        # Fecha o cursor e a conexão
+        cursor.close()
+        conexao.close()
+
+
+# FUNÇÃO PARA BUSCAR UMA TAREFA ESPECÍFICA
+def buscar_tarefa(idtarefa):
+
+    # Estabelece conexão com o banco
+    conexao, cursor = conectar()
+
+    # Verifica se a conexão falhou
+    if conexao is None:
+        return None
+
+    try:
+        # Seleciona os dados de uma tarefa específica
+        # WHERE procura a tarefa que possui o ID informado
+        sql = """
+        SELECT
+            idTarefa AS idtarefa,
+            dataPrazo AS data_prazo,
+            nomeTarefa AS nome_tarefa,
+            status,
+            descricao,
+            categoria,
+            prioridade
+        FROM tarefa
+        WHERE idTarefa = %s
+        """
+
+        # Executa a consulta passando o ID da tarefa
+        cursor.execute(sql, (idtarefa,))
+
+        # Retorna somente uma tarefa encontrada
+        # Retorna None caso não exista nenhuma tarefa com esse ID
+        return cursor.fetchone()
+
+    except Error as erro:
+        # Exibe o erro caso a busca não funcione
         print(f"ERRO! Falha ao buscar a tarefa: {erro}")
         return None
+
     finally:
+        # Fecha o cursor e a conexão
         cursor.close()
         conexao.close()

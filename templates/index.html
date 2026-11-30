@@ -1,88 +1,163 @@
 
+<!-- Herda a estrutura principal do arquivo base.html -->
 {% extends "base.html" %}
+
+<!-- Define o título da página -->
 {% block title %}Início | EsToDoList{% endblock %}
 
+<!-- Inicia o conteúdo principal da página -->
 {% block content %}
+
 <main class="max-w-5xl mx-auto px-4 py-6">
+
+    <!-- Cabeçalho da página com título e botão de adicionar -->
     <div class="flex items-center justify-between mb-4">
+
         <h2 class="text-2xl font-bold">Minhas tarefas</h2>
-        <a href="/adicionar" class="px-4 py-3 rounded-lg bg-green-600 text-white font-semibold hover:bg-green-700">Nova tarefa
+
+        <!-- Link que direciona para o formulário de cadastro -->
+        <a href="/adicionar"
+           class="px-4 py-3 rounded-lg bg-green-600 text-white font-semibold hover:bg-green-700">
+            Nova tarefa
         </a>
     </div>
-        <ul class="space-y-3">
-            {% for tarefa in tarefas %}
-            <li class="bg-white rounded-xl shadow p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div class="space-y-2 sm:flex-1">
-                    {# trocaremos o span em breve #}
-                    <span class="block font-medium
-                        {% if tarefa.status == "Concluida" %}
-                            line-through text-slate-400
-                        {% endif %}">
-                        {{ tarefa.Nome_tarefa }}
+
+    <!-- Lista que receberá as tarefas cadastradas -->
+    <ul class="space-y-3">
+
+        <!-- FOR: percorre cada tarefa recebida do Flask -->
+        {% for tarefa in tarefas %}
+
+        <li class="bg-white rounded-xl shadow p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+            <!-- Área com as informações da tarefa -->
+            <div class="space-y-2 sm:flex-1">
+
+                <!-- Exibe o nome da tarefa -->
+                <span class="block font-medium
+                    {% if tarefa.status == 'Concluída' %}
+                        line-through text-slate-400
+                    {% endif %}">
+
+                    {{ tarefa.Nome_tarefa }}
+                </span>
+
+                <!-- Verifica se existe uma descrição antes de exibi-la -->
+                {% if tarefa.Descricao %}
+                    <p class="text-sm text-slate-600">
+                        {{ tarefa.Descricao }}
+                    </p>
+                {% endif %}
+
+                <!-- Área das informações adicionais -->
+                <div class="flex flex-wrap items-center gap-2 text-sm">
+
+                    <!-- Exibe a categoria -->
+                    <span class="px-2 py-1 rounded-full bg-slate-100 text-slate-700">
+                        {{ tarefa.Categoria }}
                     </span>
 
-                    {% if tarefa.Descricao %}
-                        <p class="text-sm text-slate-600">{{ tarefa.Descricao }}</p>
-                    {% endif %}
+                    <!-- Exibe a data no formato brasileiro -->
+                    <span class="text-slate-500">
+                        {{ tarefa.Data_prazo.strftime("%d/%m/%Y") }}
+                    </span>
 
-                    <div class="flex flex-wrap items-center gap-2 text-sm">
-                        <span class="px-2 py-1 rounded-full bg-slate-100 text-slate-700">
-                            {{ tarefa.Categoria }}
-                        </span>
+                    <!-- Exibe a prioridade com cores diferentes -->
+                    <span class="px-2 py-1 rounded-full
 
-                        <span class="text-slate-500">
-                            {{ tarefa.Data_prazo.strftime("%d/%m/%Y") }}
-                        </span>
+                        {% if tarefa.Prioridade == 'ALTA' %}
+                            bg-red-100 text-red-700
 
-                        <span class="px-2 py-1 rounded-full
-                            {% if tarefa.Prioridade == "ALTA" %}bg-red-100 text-red-700
-                            {% elif tarefa.Prioridade == "MEDIA" %}bg-amber-100 text-amber-700
-                            {% else %}bg-green-100 text-green-700
-                            {% endif %}">
-                            Prioridade:
-                            {% if tarefa.Prioridade == "ALTA" %}ALTA
-                            {% elif tarefa.Prioridade == "MEDIA" %}Média
-                            {% else %}Baixa{% endif %}
-                        </span>
+                        {% elif tarefa.Prioridade == 'MEDIA' %}
+                            bg-amber-100 text-amber-700
 
-                        <span class="px-2 py-1 rounded-full
-                            {% if tarefa.status == "Concluida" %}
-                                bg-indigo-100 text-indigo-700
-                            {% elif tarefa.status == "Não realizada" %}
-                                border border-red-300 text-red-700
-                            {% else %}
-                                bg-slate-200 text-slate-700
-                            {% endif %}">
-                            {{ tarefa.status }}
-                        </span>
-                    </div>
+                        {% else %}
+                            bg-green-100 text-green-700
+                        {% endif %}">
+
+                        <!-- Mostra o nome da prioridade -->
+                        Prioridade:
+
+                        {% if tarefa.Prioridade == "ALTA" %}
+                            ALTA
+                        {% elif tarefa.Prioridade == "MEDIA" %}
+                            Média
+                        {% else %}
+                            Baixa
+                        {% endif %}
+
+                    </span>
+
+                    <!-- Exibe o status atual da tarefa -->
+                    <span class="px-2 py-1 rounded-full
+
+                        {% if tarefa.status == 'Concluída' %}
+                            bg-indigo-100 text-indigo-700
+
+                        {% elif tarefa.status == 'Não realizada' %}
+                            border border-red-300 text-red-700
+
+                        {% else %}
+                            bg-slate-200 text-slate-700
+                        {% endif %}">
+
+                        {{ tarefa.status }}
+
+                    </span>
                 </div>
+            </div>
 
-                <div class="flex gap-2">
-                    {% if tarefa.status != "Concluída" %}
-                        <form action="/concluir/{{ tarefa.Idtarefa }}" method="post"
-                            class="flex-1 sm:flex-none">
+            <!-- Área dos botões de ação -->
+            <div class="flex gap-2">
+
+                <!-- Só mostra o botão concluir se a tarefa não estiver concluída -->
+                {% if tarefa.status != "Concluída" %}
+
+                    <!-- Formulário que envia o ID para a rota concluir -->
+                    <form action="/concluir/{{ tarefa.Idtarefa }}"
+                          method="post"
+                          class="flex-1 sm:flex-none">
+
+                        <!-- Botão que envia o formulário -->
                         <button type="submit"
-                            class="w-full px-4 py-3 rounde-lg bg-green-100 text-green-700">
-                        concluir
+                                class="w-full px-4 py-3 rounde-lg bg-green-100 text-green-700">
+
+                            concluir
+
                         </button>
-                        </form>
-                    {% endif %}
-                    {# Editar aqui #}
-                    <a href="/excluir/{{ tarefa.Idtarefa }}"
-                        class="flex-1 sm:flex-none px-4 py-3 rounded-lg text-center bg-red-100 text-red-700">
+                    </form>
+
+                {% endif %}
+                <a href="/editar/{{ tarefa.Idtarefa }}"
+                    class="flex-1 sm:flex-none px-4 py-3 rounded-lg text-center bg-amber-100 text-amber-800">
+                    Editar
+                </a>
+
+
+                <!-- Link que abre a confirmação de exclusão -->
+                <a href="/excluir/{{ tarefa.Idtarefa }}"
+                   class="flex-1 sm:flex-none px-4 py-3 rounded-lg text-center bg-red-100 text-red-700">
+
                     excluir
-                    </a>
-                </div>
-            </li>
+
+                </a>
+
+            </div>
+        </li>
+
+        <!-- ELSE: aparece quando não existem tarefas cadastradas -->
         {% else %}
+
         <li class="bg-white rounded-xl shadow p-6 text-center text-slate-500">
             Nenhuma tarefa por aqui. Que tal adicionar a primeira?
         </li>
-            {% endfor %}
-        </ul>
 
-    {# contador aqui #}
-    
+        <!-- Finaliza o FOR -->
+        {% endfor %}
+
+    </ul>
+
 </main>
+
+<!-- Finaliza o bloco de conteúdo -->
 {% endblock %}
