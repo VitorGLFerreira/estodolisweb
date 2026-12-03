@@ -218,7 +218,7 @@ def desconcluir(idtarefa):
 
     tarefa = buscar_tarefa(idtarefa)
 
-    if tarefa is None:
+    if tarefa is None or tarefa["status"] == "Pendente":
         flash("Tarefa não encontrada.")
 
     elif desconcluir_tarefa(idtarefa):
