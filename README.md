@@ -29,15 +29,15 @@ O EsToDoList é um sistema desenvolvido para ajudar estudantes a organizar suas 
 
 ## Telas
 
-Adicione aqui as capturas de tela do sistema quando estiverem salvas na pasta `docs/prints`.
+Adicione aqui as capturas de tela do sistema quando estiverem salvas na pasta `static/img`.
 
 | Login | Lista de tarefas |
 |---|---|
-| ![Tela de login](docs/prints/login.png) | ![Lista de tarefas](docs/prints/lista.png) |
+| ![Tela de login](static/img/login.png) | ![Lista de tarefas](static/img/lista_de_tarefa.png) |
 
 | Nova tarefa | Tarefa concluída |
 |---|---|
-| ![Formulário de nova tarefa](docs/prints/formulario.png) | ![Tarefa concluída](docs/prints/reabrir.png) |
+| ![Formulário de nova tarefa](static/img/Nova_tarefa.png) | ![Tarefa concluída](static/img/tarefa_concluida.png) |
 
 ## Tecnologias usadas
 
