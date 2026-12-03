@@ -12,7 +12,8 @@ from database import (
     buscar_tarefa,
     concluir_tarefa,
     alterar_tarefa,
-    apagar_tarefa
+    apagar_tarefa,
+    desconcluir_tarefa
 )
 
 
@@ -55,8 +56,7 @@ def validar_tarefa(Nome, Descricao, Categoria, Prazo, Prioridade, Prazo_atual=No
         erros.append("Descrição: no máximo 100 caracteres.")
 
     # Verifica o tamanho e o conteúdo da categoria
-    if len(Categoria) < 5 or len(Categoria) > 30 or Categoria.isdigit():
-        erros.append("Categoria: de 5 a 30 caracteres, não só números.")
+    
 
     # Verifica se a prioridade é uma das opções permitidas
     if Prioridade not in ("ALTA", "MEDIA", "BAIXA"):
@@ -212,6 +212,23 @@ def concluir(idtarefa):
     # Volta para a página inicial
     return redirect("/")
 
+# ROTA PARA DESCONCLUIR UMA TAREFA
+@app.route("/desconcluir/<int:idtarefa>", methods=["POST"])
+def desconcluir(idtarefa):
+
+    tarefa = buscar_tarefa(idtarefa)
+
+    if tarefa is None:
+        flash("Tarefa não encontrada.")
+
+    elif desconcluir_tarefa(idtarefa):
+        flash("Tarefa voltou para Pendente.")
+
+    else:
+        flash("Não foi possível desconcluir a tarefa.")
+
+    return redirect("/")
+
 
 # ROTA PARA EXCLUIR UMA TAREFA
 @app.route("/excluir/<int:idtarefa>", methods=["GET", "POST"])
@@ -245,31 +262,71 @@ def excluir(idtarefa):
 @app.route("/editar/<int:idtarefa>", methods=["GET", "POST"])
 def editar(idtarefa):
     tarefa = buscar_tarefa(idtarefa)
+
     if tarefa is None:
         flash("Tarefa não encontrada.")
         return redirect("/")
 
     if request.method == "GET":
-        return render_template("formulario.html", categorias=CATEGORIAS, dados=tarefa, erros=[])
 
-    # POST: nome vazio mantém o valor atual
+        dados = {
+            "Nome_tarefa": tarefa["nome_tarefa"],
+            "Descricao": tarefa["descricao"],
+            "Categoria": tarefa["categoria"],
+            "Data_prazo": tarefa["data_prazo"].isoformat(),
+            "Prioridade": tarefa["prioridade"]
+        }
+
+        return render_template(
+            "formulario.html",
+            categorias=CATEGORIAS,
+            dados=dados,
+            erros=[]
+        )
+
+    # POST: recebe os dados do formulário
     Nome_tarefa = request.form.get("Nome_tarefa", "").strip()
-    Nome_tarefa = Nome_tarefa or tarefa["Nome_tarefa"]
-    Descricao = request.form.get("Descricao", "").strip()
-    Categoria = request.form.get("Cateoria", "").strip()
-    Prazo_atual = tarefa["Data_prazo"].isoformat()
-    Data_prazo = request.form.get("Data_prazo", "") or Prazo_atual
-    Prioridade = request.form.get("Prioridade", "")
+    Nome_tarefa = Nome_tarefa or tarefa["nome_tarefa"]
 
-    erros = validar_tarefa(Nome_tarefa, Descricao, Categoria, Data_prazo, Prioridade, Prazo_atual)
+    Descricao = request.form.get("Descricao", "").strip()
+
+    Categoria = request.form.get("Categoria", "").strip()
+    Categoria = Categoria or tarefa["categoria"]
+
+    Prazo_atual = tarefa["data_prazo"].isoformat()
+    Data_prazo = request.form.get("Data_prazo", "") or Prazo_atual
+
+    Prioridade = request.form.get("Prioridade", "") or tarefa["prioridade"]
+
+    erros = validar_tarefa(
+        Nome_tarefa,
+        Descricao,
+        Categoria,
+        Data_prazo,
+        Prioridade,
+        Prazo_atual
+    )
 
     if erros:
-        return render_template("formulario.html", categorias=CATEGORIAS, dados=request.form, erros=erros)
+        return render_template(
+            "formulario.html",
+            categorias=CATEGORIAS,
+            dados=request.form,
+            erros=erros
+        )
 
-    if alterar_tarefa(idtarefa, Nome_tarefa, Descricao, Categoria, Data_prazo, Prioridade):
+    if alterar_tarefa(
+        idtarefa,
+        Nome_tarefa,
+        Descricao,
+        Categoria,
+        Data_prazo,
+        Prioridade
+    ):
         flash("Tarefa atualizada.")
     else:
         flash("Não foi possível atualizar a tarefa.")
+
     return redirect("/")
 
 

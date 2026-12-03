@@ -149,6 +149,8 @@ def concluir_tarefa(idtarefa):
 
         return True
 
+    
+
     except Error as erro:
         # Exibe o erro caso não consiga concluir a tarefa
         print(f"ERRO! Falha ao listar as tarefas: {erro}")
@@ -159,7 +161,34 @@ def concluir_tarefa(idtarefa):
         cursor.close()
         conexao.close()
 
+def desconcluir_tarefa(idtarefa):
 
+    conexao, cursor = conectar()
+
+    if conexao is None:
+        return False
+
+    try:
+        sql = """
+        UPDATE tarefa
+        SET status = 'Pendente'
+        WHERE idTarefa = %s
+        """
+
+        cursor.execute(sql, (idtarefa,))
+        conexao.commit()
+
+        return True
+
+    except Error as erro:
+        print(f"ERRO! Falha ao desconcluir a tarefa: {erro}")
+        return False
+
+    finally:
+        cursor.close()
+        conexao.close()
+
+        
 # FUNÇÃO PARA ALTERAR UMA TAREFA
 def alterar_tarefa(idtarefa, Nome_tarefa, Descricao, Categoria, Data_prazo, Prioridade):
 

@@ -108,41 +108,43 @@
             </div>
 
             <!-- Área dos botões de ação -->
-            <div class="flex gap-2">
+<div class="flex gap-2">
 
-                <!-- Só mostra o botão concluir se a tarefa não estiver concluída -->
-                {% if tarefa.status != "Concluída" %}
+    {% if tarefa.status != "Concluída" %}
 
-                    <!-- Formulário que envia o ID para a rota concluir -->
-                    <form action="/concluir/{{ tarefa.Idtarefa }}"
-                          method="post"
-                          class="flex-1 sm:flex-none">
+        <!-- Botão concluir -->
+        <form action="/concluir/{{ tarefa.Idtarefa }}" method="post">
+            <button type="submit"
+                    class="px-4 py-3 rounded-lg bg-green-100 text-green-700">
+                Concluir
+            </button>
+        </form>
 
-                        <!-- Botão que envia o formulário -->
-                        <button type="submit"
-                                class="w-full px-4 py-3 rounde-lg bg-green-100 text-green-700">
+    {% else %}
 
-                            concluir
+        <!-- Botão desconcluir -->
+        <form action="/desconcluir/{{ tarefa.Idtarefa }}" method="post">
+            <button type="submit"
+                    class="px-4 py-3 rounded-lg bg-amber-100 text-amber-800">
+                Desconcluir
+            </button>
+        </form>
 
-                        </button>
-                    </form>
+    {% endif %}
 
-                {% endif %}
-                <a href="/editar/{{ tarefa.Idtarefa }}"
-                    class="flex-1 sm:flex-none px-4 py-3 rounded-lg text-center bg-amber-100 text-amber-800">
-                    Editar
-                </a>
+    <a href="/editar/{{ tarefa.Idtarefa }}"
+       class="px-4 py-3 rounded-lg text-center bg-amber-100 text-amber-800">
+        Editar
+    </a>
 
+    <a href="/excluir/{{ tarefa.Idtarefa }}"
+       class="px-4 py-3 rounded-lg text-center bg-red-100 text-red-700">
+        Excluir
+    </a>
 
-                <!-- Link que abre a confirmação de exclusão -->
-                <a href="/excluir/{{ tarefa.Idtarefa }}"
-                   class="flex-1 sm:flex-none px-4 py-3 rounded-lg text-center bg-red-100 text-red-700">
+</div>
 
-                    excluir
-
-                </a>
-
-            </div>
+            
         </li>
 
         <!-- ELSE: aparece quando não existem tarefas cadastradas -->
